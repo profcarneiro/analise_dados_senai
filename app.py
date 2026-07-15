@@ -22,7 +22,7 @@ modelo.fit(X,y)
 @app.route("/",methods=["GET"])
 def inicio():
     return jsonify({
-        "Resposta": "Martinzao da massa"
+        "Resposta": "API: Online."
         })
 
 @app.route("/prever",methods=["POST"])
