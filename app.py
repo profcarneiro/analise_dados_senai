@@ -3,6 +3,16 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from sklearn.linear_model import LinearRegression
 import pandas as pd
+from supabase import create_client
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+tabela = create_client(
+    os.getenv("url-sb"),
+    os.getenv("key-sb")
+)
 
 app = Flask(__name__)
 CORS(app)
@@ -36,8 +46,19 @@ def prever():
             "num_revisoes":[dados["num_revisoes"]]
         })
         preco = modelo.predict(carro)[0]
+        preco_f = round(float(preco),2)
+        ####Bando de Dados####
+        registros = {
+            "ano": dados["ano"],
+            "quilometragem": dados["quilometragem"],
+            "motor": dados["quilometragem"],
+            "num_revisoes": dados["num_revisoes"],
+            "preco": preco_f
+        }
+        tabela.table("hist_previsoes").insert(registros).execute()
+
         return jsonify({
-            "preco":round(float(preco),2)
+            "preco": preco_f
         })
     except Exception as erro:
         return jsonify({"erro":str(erro)})
